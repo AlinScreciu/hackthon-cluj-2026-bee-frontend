@@ -8,10 +8,12 @@ export const t = {
     subtitle: "Intră în cont",
     cnpLabel: "CNP",
     cnpPlaceholder: "1234567890123",
+    identifierLabel: "Email/CNP",
+    identifierPlaceholder: "ion.pop@yahoo.com / 1234567890123",
     passwordLabel: "Parolă",
     submit: "Intră în cont",
     errors: {
-      invalid_credentials: "CNP sau parolă greșite.",
+      invalid_credentials: "Email, CNP sau parolă greșite.",
       validation_failed: "Verifică datele introduse.",
       rate_limited: "Prea multe încercări. Așteaptă puțin.",
       internal: "Eroare de server. Reîncearcă.",

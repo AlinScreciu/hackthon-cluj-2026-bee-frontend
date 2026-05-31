@@ -63,7 +63,7 @@ export default function MapView({ visibleLayers }: MapViewProps) {
         />
 
         {/* Apiaries — large colored circles */}
-        {showApiaries && data?.apiaries.map(a => (
+        {showApiaries && data?.apiaries.filter(a => Number.isFinite(a.lat) && Number.isFinite(a.lng)).map(a => (
           <CircleMarker
             key={a.id}
             center={[a.lat, a.lng]}
@@ -87,8 +87,12 @@ export default function MapView({ visibleLayers }: MapViewProps) {
           </CircleMarker>
         ))}
 
-        {/* Damage claims — red markers */}
-        {showDamage && data?.damage_claims?.filter(c => Number.isFinite(c.lat) && Number.isFinite(c.lng)).map(claim => (
+        {/* Damage claims — red markers (backend may ship gps_lat/gps_lng) */}
+        {showDamage && data?.damage_claims?.map(c => {
+          const lat = (c as any).lat ?? (c as any).gps_lat
+          const lng = (c as any).lng ?? (c as any).gps_lng
+          return { ...c, lat, lng }
+        }).filter(claim => Number.isFinite(claim.lat) && Number.isFinite(claim.lng)).map(claim => (
           <CircleMarker
             key={claim.id}
             center={[claim.lat, claim.lng]}

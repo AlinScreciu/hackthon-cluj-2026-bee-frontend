@@ -88,7 +88,7 @@ export default function MapView({ visibleLayers }: MapViewProps) {
         ))}
 
         {/* Damage claims — red markers */}
-        {showDamage && data?.damage_claims?.map(claim => (
+        {showDamage && data?.damage_claims?.filter(c => Number.isFinite(c.lat) && Number.isFinite(c.lng)).map(claim => (
           <CircleMarker
             key={claim.id}
             center={[claim.lat, claim.lng]}
@@ -110,7 +110,7 @@ export default function MapView({ visibleLayers }: MapViewProps) {
         ))}
 
         {/* Active sprays: risk circle + wind cone */}
-        {showSprays && data?.active_sprays.map(spray => (
+        {showSprays && data?.active_sprays.filter(s => Number.isFinite(s.lat) && Number.isFinite(s.lng) && Number.isFinite(s.radius_m)).map(spray => (
           <div key={spray.id}>
             <Circle
               center={[spray.lat, spray.lng]}

@@ -153,20 +153,20 @@ export default function InspectorPage() {
   const farmersCount = farmersData?.items?.length ?? 0
   const damageClaims = damagesData?.items ?? []
 
-  // Week number
-  const weekNum = Math.ceil((new Date().getDate() + new Date(new Date().getFullYear(), new Date().getMonth(), 1).getDay()) / 7)
-
   return (
     <div className="px-4 md:px-6 lg:px-8 py-5 space-y-7 lg:space-y-6">
 
       {/* ── Header ── */}
       <div>
         <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-purple mb-1">
-          Inspector {user?.full_name}
+          Bun venit
         </p>
         <h1 className="text-[22px] font-bold text-ink tracking-[-0.02em] leading-tight">
-          Județul {user?.county} · Săptămâna {weekNum}
+          {user?.full_name}
         </h1>
+        <p className="text-sm text-ink-muted mt-0.5">
+          Județul {user?.county}
+        </p>
       </div>
 
       {/* ── Stats ── */}

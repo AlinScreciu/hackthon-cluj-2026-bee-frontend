@@ -3,6 +3,7 @@ import { use, useState } from 'react'
 import Link from 'next/link'
 import { useFarmer, useANFExport } from '@/lib/api/queries'
 import { Spinner } from '@/components/feedback/Spinner'
+import { ApiaryHistoryPanel } from '@/components/panels/ApiaryHistoryPanel'
 import { formatDateTime, formatHa } from '@/lib/format'
 import { ApiError } from '@/lib/api/client'
 import { ArrowLeft, Mail, Phone, MapPin, Download } from 'lucide-react'
@@ -63,7 +64,7 @@ export default function FermierDetailPage({ params }: { params: Promise<{ id: st
     )
   }
 
-  const { farmer, sprays_last_30d, sprays_total, damages_filed_against } = data
+  const { farmer, sprays_last_30d, sprays_total, damages_filed_against, history } = data
 
   return (
     <div className="px-4 md:px-6 lg:px-8 py-4 space-y-5 max-w-4xl">
@@ -137,6 +138,14 @@ export default function FermierDetailPage({ params }: { params: Promise<{ id: st
           </button>
         </div>
         {exportError && <p className="text-sm text-alert">{exportError}</p>}
+      </section>
+
+      {/* ── Ledger timeline ── */}
+      <section>
+        <h2 className="text-[11px] font-bold uppercase tracking-[0.06em] text-purple mb-3">
+          Istoric oficial
+        </h2>
+        <ApiaryHistoryPanel events={history ?? []} />
       </section>
 
       {/* ── Recent sprays ── */}

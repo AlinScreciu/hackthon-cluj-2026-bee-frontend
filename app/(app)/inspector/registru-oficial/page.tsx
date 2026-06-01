@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import {
   useLedgerEvents, useVerifyLedger, useFarmers, useInspectorMapData,
-  useDownloadAuditReport,
+  useDownloadAuditReport, useMe,
 } from '@/lib/api/queries'
 import { ledgerTypeIcon, ledgerTypeTint } from '@/lib/ledger-types'
 import { Spinner } from '@/components/feedback/Spinner'
@@ -25,7 +25,7 @@ const CATEGORIES: { key: string; label: string; types: string[] }[] = [
   { key: 'all',     label: 'Toate',     types: [] },
   { key: 'sprays',  label: 'Stropiri',  types: ['spray.created', 'spray.cancelled', 'pdf.generated', 'email.sent'] },
   { key: 'alerts',  label: 'Alerte',    types: ['alert.dispatched', 'alert.confirmed', 'alert.urgent'] },
-  { key: 'damages', label: 'Pagube',    types: ['damage.filed'] },
+  { key: 'damages', label: 'Pagube',    types: ['damage.filed', 'damage.inspected'] },
 ]
 
 // Relative-time formatter — clearer for a regulator scanning a feed than ISO.
@@ -52,14 +52,19 @@ export default function RegistruOficialPage() {
   const { data, isLoading, error } = useLedgerEvents({ limit: 200 })
   const { data: farmersData } = useFarmers()
   const { data: mapData } = useInspectorMapData()
+  const { data: meData } = useMe()
 
-  // Build lookups so payload UUIDs become human names.
+  // Build lookups so payload UUIDs become human names. Sources: all farmers
+  // (/inspector/farmers), every apiary owner (map-data carries owner_name),
+  // and the currently-logged-in inspector themselves so damage.inspected
+  // events authored by them resolve too.
   const userNameById = useMemo(() => {
     const m = new Map<string, string>()
     farmersData?.items.forEach(f => m.set(f.id, f.full_name))
     mapData?.apiaries.forEach(a => m.set(a.owner_id, a.owner_name))
+    if (meData?.user) m.set(meData.user.id, meData.user.full_name)
     return m
-  }, [farmersData, mapData])
+  }, [farmersData, mapData, meData])
 
   const apiaryNameById = useMemo(() => {
     const m = new Map<string, string>()
@@ -111,6 +116,13 @@ export default function RegistruOficialPage() {
           title: `${actor} a depus o cerere de pagubă`,
           subtitle: [apiary, loss !== undefined ? `${loss} stupi afectați` : null]
             .filter(Boolean).join(' · ') || undefined,
+        }
+      }
+      case 'damage.inspected': {
+        const apiary = typeof p.apiary_id === 'string' ? apiaryNameById.get(p.apiary_id) : undefined
+        return {
+          title: `${actor} a inspectat pagubă pe teren`,
+          subtitle: apiary ? `Stupină: ${apiary}` : undefined,
         }
       }
       case 'pdf.generated':

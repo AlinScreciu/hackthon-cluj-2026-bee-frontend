@@ -3,7 +3,7 @@
 
 import {
   CheckCircle, Pencil, Bell, FileText, Mail, AlertOctagon,
-  AlertTriangle, Layers, XCircle, Circle, type LucideIcon,
+  AlertTriangle, Layers, XCircle, ShieldCheck, Circle, type LucideIcon,
 } from 'lucide-react'
 
 export const LEDGER_TYPE_ICON: Record<string, LucideIcon> = {
@@ -17,6 +17,7 @@ export const LEDGER_TYPE_ICON: Record<string, LucideIcon> = {
   'pdf.generated': FileText,
   'email.sent': Mail,
   'damage.filed': AlertOctagon,
+  'damage.inspected': ShieldCheck,
 }
 
 export const LEDGER_TYPE_LABEL: Record<string, string> = {
@@ -30,11 +31,13 @@ export const LEDGER_TYPE_LABEL: Record<string, string> = {
   'pdf.generated': 'PDF oficial generat',
   'email.sent': 'Email trimis primărie',
   'damage.filed': 'Pagubă depusă',
+  'damage.inspected': 'Pagubă inspectată',
 }
 
 export const LEDGER_TYPE_TINT: Record<string, { bg: string; fg: string }> = {
   'alert.urgent': { bg: 'bg-alert/10', fg: 'text-alert' },
   'damage.filed': { bg: 'bg-alert/10', fg: 'text-alert' },
+  'damage.inspected': { bg: 'bg-purple/10', fg: 'text-purple' },
   'spray.cancelled': { bg: 'bg-ink-muted/10', fg: 'text-ink-muted' },
   'alert.confirmed': { bg: 'bg-safe/10', fg: 'text-safe' },
 }
@@ -59,6 +62,7 @@ export const LEDGER_FILTER_TYPES: string[] = [
   'alert.dispatched',
   'alert.confirmed',
   'damage.filed',
+  'damage.inspected',
   'pdf.generated',
   'email.sent',
   'apiary.registered',

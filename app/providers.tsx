@@ -32,12 +32,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
       })
   )
 
+  // ReactQueryDevtools opt-in via NEXT_PUBLIC_SHOW_DEVTOOLS=true so the
+  // floating panel doesn't clutter the demo screen during presentations.
+  const showDevtools = process.env.NEXT_PUBLIC_SHOW_DEVTOOLS === 'true'
+
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      {process.env.NODE_ENV === 'development' && (
-        <ReactQueryDevtools initialIsOpen={false} />
-      )}
+      {showDevtools && <ReactQueryDevtools initialIsOpen={false} />}
     </QueryClientProvider>
   )
 }

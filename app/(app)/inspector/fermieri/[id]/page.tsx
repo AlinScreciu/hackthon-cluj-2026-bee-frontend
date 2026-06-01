@@ -15,6 +15,13 @@ const TOX_STYLE: Record<string, { bg: string; fg: string }> = {
   'T+': { bg: 'rgba(220,38,38,0.12)', fg: '#991B1B' },
 }
 
+const STATUS_LABEL_RO: Record<string, string> = {
+  scheduled:   'Programată',
+  in_progress: 'În desfășurare',
+  completed:   'Finalizată',
+  cancelled:   'Anulată',
+}
+
 function todayISO() {
   return new Date().toISOString().slice(0, 10)
 }
@@ -179,8 +186,8 @@ export default function FermierDetailPage({ params }: { params: Promise<{ id: st
                         <span className="text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-hair-soft text-ink-soft">
                           {s.affected_apiaries_count} {s.affected_apiaries_count === 1 ? 'stupină afectată' : 'stupine afectate'}
                         </span>
-                        <span className="text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-hair-soft text-ink-soft uppercase">
-                          {s.status}
+                        <span className="text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-hair-soft text-ink-soft">
+                          {STATUS_LABEL_RO[s.status] ?? s.status}
                         </span>
                       </div>
                     </div>

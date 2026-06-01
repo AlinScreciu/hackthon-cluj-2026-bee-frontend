@@ -97,7 +97,7 @@ function TwoFAForm() {
             <BeeLogo size={64} aria-hidden />
           </div>
           <p className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-purple mb-2">
-            ROeID · Pasul 2
+            Autentificare · Pasul 2
           </p>
           <h1 className="text-[22px] font-bold text-ink tracking-[-0.02em]">Verificăm că ești tu</h1>
           <p className="text-ink-muted mt-1 text-[13.5px]">
@@ -180,7 +180,7 @@ function TwoFAForm() {
           style={{ background: 'rgba(255,239,95,0.35)', border: '1px solid rgba(238,167,39,0.25)' }}
         >
           <span className="text-[11px] text-ink-soft font-mono">CNP {dest}</span>
-          <span className="text-[10px] font-semibold text-ink-muted uppercase tracking-[0.04em]">sesiune ROeID</span>
+          <span className="text-[10px] font-semibold text-ink-muted uppercase tracking-[0.04em]">sesiune BeeLive</span>
         </div>
       </div>
     </div>

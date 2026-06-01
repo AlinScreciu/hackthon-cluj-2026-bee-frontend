@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
 import type {
   User, Apiary, Parcel, SprayReport, AlertView,
-  CascadeStatus, Substance, Weather, AlertDispatchPublic, DamageClaim, LedgerEventSummary,
+  CascadeStatus, Substance, Weather, DamageClaim, LedgerEventSummary,
   LedgerEvent,
   RiskPreview, RiskPreviewRequest,
   UploadSignRequest, SignedUploadResponse, DamageClaimCreate,
@@ -140,9 +140,17 @@ export function useInspectorMapData(bbox?: string) {
   return useQuery({
     queryKey: keys.mapData(bbox),
     queryFn: () => api.get<{
-      apiaries: { id: string; lat: number; lng: number; status: string; hive_count: number }[]
-      active_sprays: { id: string; lat: number; lng: number; toxicity: string; scheduled_at: string; radius_m: number }[]
-      damage_claims: { id: string; lat: number; lng: number; status: string }[]
+      apiaries: {
+        id: string; name: string; owner_id: string; owner_name: string;
+        lat: number; lng: number; status: string; hive_count: number;
+      }[]
+      active_sprays: {
+        id: string; lat: number; lng: number; toxicity: string;
+        scheduled_at: string; radius_m: number;
+      }[]
+      damage_claims: {
+        id: string; lat: number; lng: number; status: string;
+      }[]
     }>(`/inspector/map-data${bbox ? `?bbox=${bbox}` : ''}`),
     refetchInterval: 30000,
   })

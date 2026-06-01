@@ -44,7 +44,7 @@ function CascadeProgressSteps({ localitate, affectedCount, isComplete }: {
 
       {/* Steps */}
       <div className="px-4 py-3 space-y-2">
-        {steps.map(({ icon: Icon, label }) => (
+        {steps.map(({ label }) => (
           <div key={label} className="flex items-center gap-2.5">
             <div className="w-5 h-5 rounded-full bg-safe/15 flex items-center justify-center shrink-0">
               <CheckCircle size={12} className="text-safe" />

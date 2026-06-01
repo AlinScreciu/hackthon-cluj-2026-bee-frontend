@@ -9,8 +9,8 @@ import { ledgerTypeIcon, ledgerTypeTint } from '@/lib/ledger-types'
 import { Spinner } from '@/components/feedback/Spinner'
 import { formatDateTime } from '@/lib/format'
 import {
-  ArrowLeft, MapPin, Phone, Mail, Layers, AlertOctagon, Loader2,
-  CheckCircle, Send, Image as ImageIcon, ShieldCheck,
+  ArrowLeft, MapPin, Layers, Loader2,
+  CheckCircle, Image as ImageIcon, ShieldCheck,
 } from 'lucide-react'
 
 const STATUS_LABEL: Record<string, string> = {
@@ -123,7 +123,7 @@ export default function PagubaDetailPage({ params }: { params: Promise<{ id: str
             </p>
             <p className="text-[12.5px] text-ink-muted mt-0.5 max-w-xl">
               Confirmați că ați vizitat stupina și ați constatat dauna.
-              La apăsarea butonului: statusul devine „În analiză", se generează
+              La apăsarea butonului: statusul devine „În analiză”, se generează
               un raport PDF oficial și se trimite automat un email către primărie.
             </p>
           </div>
@@ -150,7 +150,7 @@ export default function PagubaDetailPage({ params }: { params: Promise<{ id: str
             </p>
             <p className="text-[12.5px] text-ink-muted mt-0.5">
               Sesizarea a fost transmisă către primărie cu raport PDF atașat.
-              Statusul reclamației este acum „În analiză".
+              Statusul reclamației este acum „În analiză”.
             </p>
           </div>
         </section>

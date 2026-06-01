@@ -6,7 +6,7 @@ import { sectorPolygon } from '@/lib/geo'
 
 // Fix Leaflet default icon issue with bundlers
 if (typeof window !== 'undefined') {
-  delete (L.Icon.Default.prototype as any)._getIconUrl
+  delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl
   L.Icon.Default.mergeOptions({
     iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
     iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
@@ -89,8 +89,9 @@ export default function MapView({ visibleLayers }: MapViewProps) {
 
         {/* Damage claims — red markers (backend may ship gps_lat/gps_lng) */}
         {showDamage && data?.damage_claims?.map(c => {
-          const lat = (c as any).lat ?? (c as any).gps_lat
-          const lng = (c as any).lng ?? (c as any).gps_lng
+          const withGps = c as typeof c & { gps_lat?: number; gps_lng?: number }
+          const lat = withGps.lat ?? withGps.gps_lat
+          const lng = withGps.lng ?? withGps.gps_lng
           return { ...c, lat, lng }
         }).filter(claim => Number.isFinite(claim.lat) && Number.isFinite(claim.lng)).map(claim => (
           <CircleMarker

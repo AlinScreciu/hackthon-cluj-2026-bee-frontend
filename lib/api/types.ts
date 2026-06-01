@@ -313,6 +313,7 @@ export interface FarmerDetail {
   sprays_last_30d: InspectorRecentSpray[]
   sprays_total: number
   damages_filed_against: number
+  history: LedgerEventSummary[]
 }
 
 export interface ANFExportRequest {

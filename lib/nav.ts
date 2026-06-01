@@ -26,6 +26,7 @@ export const PRIMARY_NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { href: '/inspector/harta', icon: MapPin, label: 'Hartă' },
     { href: '/inspector/fermieri', icon: Users, label: 'Fermieri' },
     { href: '/inspector/pagube', icon: AlertTriangle, label: 'Pagube' },
+    { href: '/inspector/registru-oficial', icon: FileBarChart, label: 'Registru oficial' },
   ],
 }
 
@@ -46,7 +47,9 @@ export const MOBILE_NAV_BY_ROLE: Record<Role, NavItem[]> = {
   inspector: [
     { href: '/inspector', icon: Home, label: 'Acasă' },
     { href: '/inspector/harta', icon: MapPin, label: 'Hartă' },
+    { href: '/inspector/fermieri', icon: Users, label: 'Fermieri' },
     { href: '/inspector/pagube', icon: AlertTriangle, label: 'Pagube' },
+    { href: '/inspector/registru-oficial', icon: FileBarChart, label: 'Registru' },
     { href: '/setari', icon: User, label: 'Profil' },
   ],
 }
@@ -82,6 +85,7 @@ const PAGE_TITLE_RULES: { match: RegExp; title: string }[] = [
   { match: /^\/inspector\/harta$/, title: 'Hartă teritoriu' },
   { match: /^\/inspector\/fermieri$/, title: 'Fermieri' },
   { match: /^\/inspector\/pagube$/, title: 'Pagube' },
+  { match: /^\/inspector\/registru-oficial$/, title: 'Registru oficial' },
   { match: /^\/setari$/, title: 'Setări' },
 ]
 

@@ -3,7 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from './client'
 import type {
   User, Apiary, Parcel, SprayReport, AlertView,
-  CascadeStatus, Substance, Weather, AlertDispatchPublic, DamageClaim, LedgerEventSummary,
+  CascadeStatus, Substance, Weather, DamageClaim, LedgerEventSummary,
+  LedgerEvent,
   RiskPreview, RiskPreviewRequest,
   UploadSignRequest, SignedUploadResponse, DamageClaimCreate,
   FarmerSummary, FarmerDetail, ANFExportRequest,
@@ -73,7 +74,7 @@ export function useSprayReports(status?: 'active' | 'past', opts?: { enabled?: b
 export function useSprayReport(id: string) {
   return useQuery({
     queryKey: keys.sprayReport(id),
-    queryFn: () => api.get<{ spray_report: SprayReport; cascade: CascadeStatus }>(`/spray-reports/${id}`),
+    queryFn: () => api.get<{ spray_report: SprayReport; cascade: CascadeStatus; history: LedgerEventSummary[] }>(`/spray-reports/${id}`),
   })
 }
 
@@ -139,9 +140,17 @@ export function useInspectorMapData(bbox?: string) {
   return useQuery({
     queryKey: keys.mapData(bbox),
     queryFn: () => api.get<{
-      apiaries: { id: string; lat: number; lng: number; status: string; hive_count: number }[]
-      active_sprays: { id: string; lat: number; lng: number; toxicity: string; scheduled_at: string; radius_m: number }[]
-      damage_claims: { id: string; lat: number; lng: number; status: string }[]
+      apiaries: {
+        id: string; name: string; owner_id: string; owner_name: string;
+        lat: number; lng: number; status: string; hive_count: number;
+      }[]
+      active_sprays: {
+        id: string; lat: number; lng: number; toxicity: string;
+        scheduled_at: string; radius_m: number;
+      }[]
+      damage_claims: {
+        id: string; lat: number; lng: number; status: string;
+      }[]
     }>(`/inspector/map-data${bbox ? `?bbox=${bbox}` : ''}`),
     refetchInterval: 30000,
   })
@@ -204,6 +213,25 @@ export function useSignUpload() {
   })
 }
 
+// useInspectDamageClaim is the inspector action that confirms on-site visit:
+// updates status → under_review, generates a PDF, emails it to the primărie,
+// and appends a damage.inspected ledger event.
+export function useInspectDamageClaim(id: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.post<{
+      status: string
+      ledger_hash: string
+      email_sent: boolean
+      pdf_generated: boolean
+    }>(`/damage-claims/${id}/inspect`, {}),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['damage-claims'] })
+      qc.invalidateQueries({ queryKey: ['events'] })
+    },
+  })
+}
+
 export function useCreateDamageClaim() {
   const qc = useQueryClient()
   return useMutation({
@@ -213,6 +241,70 @@ export function useCreateDamageClaim() {
       // Bare prefix matches every variant under ['damage-claims', ...].
       qc.invalidateQueries({ queryKey: ['damage-claims'] })
     },
+  })
+}
+
+// useVerifyLedger hits GET /events/verify and returns the chain-integrity
+// result. Wired into LedgerChip's "Verifică" button so any chip can self-verify
+// the full chain on click.
+export interface LedgerVerifyResult {
+  valid: boolean
+  total_events: number
+  last_hash: string
+  checked_at: string
+  error?: string
+}
+
+export function useVerifyLedger() {
+  return useMutation({
+    mutationFn: () => api.get<LedgerVerifyResult>('/events/verify'),
+  })
+}
+
+// useLedgerEvents lists ledger events with optional filters. Used by the
+// /inspector/registru-oficial page. The backend defaults limit to 50 — we
+// override to 100 here so a single screen shows more chain history.
+export interface LedgerEventsFilter {
+  type?: string
+  actor?: string
+  limit?: number
+  offset?: number
+}
+
+// useDownloadAuditReport fetches GET /events/audit-report as application/pdf
+// and triggers a browser download. Inspector-only on the backend.
+export function useDownloadAuditReport() {
+  return useMutation({
+    mutationFn: async () => {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api/v1'}/events/audit-report`,
+        { credentials: 'include' },
+      )
+      if (!res.ok) throw new Error(`Descărcare eșuată (HTTP ${res.status})`)
+      const blob = await res.blob()
+      const filename = `registru-oficial-${new Date().toISOString().slice(0, 16).replace(/[:T-]/g, '')}.pdf`
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = filename
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+    },
+  })
+}
+
+export function useLedgerEvents(filter: LedgerEventsFilter = {}) {
+  const params = new URLSearchParams()
+  if (filter.type) params.set('type', filter.type)
+  if (filter.actor) params.set('actor', filter.actor)
+  params.set('limit', String(filter.limit ?? 100))
+  if (filter.offset) params.set('offset', String(filter.offset))
+  const qs = params.toString()
+  return useQuery({
+    queryKey: ['events', filter] as const,
+    queryFn: () => api.get<{ events: LedgerEvent[] }>(`/events?${qs}`),
   })
 }
 

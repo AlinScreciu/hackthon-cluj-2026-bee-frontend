@@ -3,6 +3,7 @@ import { use, useState } from 'react'
 import Link from 'next/link'
 import { useFarmer, useANFExport } from '@/lib/api/queries'
 import { Spinner } from '@/components/feedback/Spinner'
+import { ApiaryHistoryPanel } from '@/components/panels/ApiaryHistoryPanel'
 import { formatDateTime, formatHa } from '@/lib/format'
 import { ApiError } from '@/lib/api/client'
 import { ArrowLeft, Mail, Phone, MapPin, Download } from 'lucide-react'
@@ -12,6 +13,13 @@ const TOX_STYLE: Record<string, { bg: string; fg: string }> = {
   'T-': { bg: 'rgba(22,163,74,0.12)', fg: '#15803D' },
   T:    { bg: 'rgba(238,167,39,0.15)', fg: '#92400E' },
   'T+': { bg: 'rgba(220,38,38,0.12)', fg: '#991B1B' },
+}
+
+const STATUS_LABEL_RO: Record<string, string> = {
+  scheduled:   'Programată',
+  in_progress: 'În desfășurare',
+  completed:   'Finalizată',
+  cancelled:   'Anulată',
 }
 
 function todayISO() {
@@ -63,7 +71,7 @@ export default function FermierDetailPage({ params }: { params: Promise<{ id: st
     )
   }
 
-  const { farmer, sprays_last_30d, sprays_total, damages_filed_against } = data
+  const { farmer, sprays_last_30d, sprays_total, damages_filed_against, history } = data
 
   return (
     <div className="px-4 md:px-6 lg:px-8 py-4 space-y-5 max-w-4xl">
@@ -139,6 +147,14 @@ export default function FermierDetailPage({ params }: { params: Promise<{ id: st
         {exportError && <p className="text-sm text-alert">{exportError}</p>}
       </section>
 
+      {/* ── Ledger timeline ── */}
+      <section>
+        <h2 className="text-[11px] font-bold uppercase tracking-[0.06em] text-purple mb-3">
+          Istoric oficial
+        </h2>
+        <ApiaryHistoryPanel events={history ?? []} />
+      </section>
+
       {/* ── Recent sprays ── */}
       <section>
         <h2 className="text-[11px] font-bold uppercase tracking-[0.06em] text-purple mb-3">
@@ -170,8 +186,8 @@ export default function FermierDetailPage({ params }: { params: Promise<{ id: st
                         <span className="text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-hair-soft text-ink-soft">
                           {s.affected_apiaries_count} {s.affected_apiaries_count === 1 ? 'stupină afectată' : 'stupine afectate'}
                         </span>
-                        <span className="text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-hair-soft text-ink-soft uppercase">
-                          {s.status}
+                        <span className="text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-hair-soft text-ink-soft">
+                          {STATUS_LABEL_RO[s.status] ?? s.status}
                         </span>
                       </div>
                     </div>

@@ -45,7 +45,7 @@ export default function LoginPage() {
           <h1 className="text-[22px] font-bold text-ink tracking-[-0.02em]">Beelive</h1>
           <p className="text-[12.5px] italic text-purple/80 mt-1.5">{t.brand.tagline}</p>
           <p className="text-ink-muted mt-1 text-[13.5px]">{t.login.subtitle}</p>
-          <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-purple mt-2 mb-1">ROeID · Pasul 1</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-purple mt-2 mb-1">Autentificare · Pasul 1</p>
         </div>
 
         {/* Card */}

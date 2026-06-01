@@ -5,6 +5,7 @@ import { CascadeStatusList } from '@/components/alerts/CascadeStatusList'
 import { Spinner } from '@/components/feedback/Spinner'
 import { ToxBadge, StatusBadge } from '@/components/ui/Badge'
 import { LedgerChip } from '@/components/feedback/LedgerChip'
+import { ApiaryHistoryPanel } from '@/components/panels/ApiaryHistoryPanel'
 import { formatDateTime, formatHa } from '@/lib/format'
 import { useRouter } from 'next/navigation'
 import { ChevronLeft, CheckCircle, FileText, Mail, Layers, PartyPopper, Download } from 'lucide-react'
@@ -43,7 +44,7 @@ function CascadeProgressSteps({ localitate, affectedCount, isComplete }: {
 
       {/* Steps */}
       <div className="px-4 py-3 space-y-2">
-        {steps.map(({ icon: Icon, label }) => (
+        {steps.map(({ label }) => (
           <div key={label} className="flex items-center gap-2.5">
             <div className="w-5 h-5 rounded-full bg-safe/15 flex items-center justify-center shrink-0">
               <CheckCircle size={12} className="text-safe" />
@@ -73,7 +74,7 @@ export default function RaportDetailPage({ params }: { params: Promise<{ id: str
   if (isLoading) return <Spinner size="lg" className="py-12 mx-auto" />
   if (!data) return <p className="text-center py-12 text-ink-muted">Raportul nu a fost găsit.</p>
 
-  const { spray_report: spray, cascade } = data
+  const { spray_report: spray, cascade, history } = data
   const isComplete = cascade?.overall_status === 'complete'
 
   const sprayCard = (
@@ -149,6 +150,8 @@ export default function RaportDetailPage({ params }: { params: Promise<{ id: str
             sprayId={id}
             initialDispatchCount={cascade?.dispatches?.length ?? 2}
           />
+
+          <ApiaryHistoryPanel events={history ?? []} />
         </div>
       </div>
     </div>

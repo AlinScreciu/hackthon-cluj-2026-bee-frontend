@@ -5,6 +5,7 @@ import { api, ApiError } from '@/lib/api/client'
 import type { User } from '@/lib/api/types'
 import { t } from '@/lib/i18n'
 import { BeeLogo } from '@/components/ui/BeeLogo'
+import posthog from 'posthog-js'
 
 function TwoFAForm() {
   const router = useRouter()
@@ -72,6 +73,10 @@ function TwoFAForm() {
     setLoading(true)
     try {
       const data = await api.post<{ user: User }>('/auth/2fa/verify', { challenge_id: challengeId, code })
+      // Attribute the login event to the user (don't wait for the identify
+      // effect, which races the route change). No cnp — PII stays out.
+      posthog.identify(data.user.id, { email: data.user.email, role: data.user.role })
+      posthog.capture('user_logged_in', { role: data.user.role, county: data.user.county, method })
       router.replace(`/${data.user.role}`)
     } catch (err) {
       if (err instanceof ApiError) {

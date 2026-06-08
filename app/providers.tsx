@@ -1,8 +1,12 @@
 'use client'
 import { QueryClient, QueryClientProvider, QueryCache, MutationCache } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { ApiError } from '@/lib/api/client'
+import posthog from 'posthog-js'
+import { PostHogProvider as PHProvider } from 'posthog-js/react'
+import { PostHogPageView } from '@/components/analytics/PostHogPageView'
+import { PostHogIdentify } from '@/components/analytics/PostHogIdentify'
 
 // If a query/mutation gets 401 from the API while the user is supposedly logged
 // in, the session has vanished server-side. Hard-redirect to /login with the
@@ -38,8 +42,16 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {children}
-      {showDevtools && <ReactQueryDevtools initialIsOpen={false} />}
+      <PHProvider client={posthog}>
+        {/* Suspense is required: useSearchParams in PostHogPageView breaks the
+            build without a boundary. */}
+        <Suspense fallback={null}>
+          <PostHogPageView />
+        </Suspense>
+        <PostHogIdentify />
+        {children}
+        {showDevtools && <ReactQueryDevtools initialIsOpen={false} />}
+      </PHProvider>
     </QueryClientProvider>
   )
 }
